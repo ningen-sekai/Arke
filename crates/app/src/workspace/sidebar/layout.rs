@@ -14,6 +14,7 @@ use rust_i18n::t;
 
 use super::Sidebar;
 use super::sections::{section_id, section_label, section_rule};
+use super::space_drag::moves_window;
 use super::tabs::tab_layout_button;
 use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
@@ -714,8 +715,9 @@ impl Sidebar {
         };
         // Dropping in the empty space below the last tab moves it to the end. With sections below
         // the tabs it is a strip: the room left over goes under them (#1091).
+        // Dragged with nothing in hand, the space moves the window.
         let sidebar = sidebar.child(
-            div()
+            moves_window(div(), &self.space_press)
                 .id("tab-list-end")
                 .debug_selector(|| "tab-list-end".to_owned())
                 .relative()
@@ -765,7 +767,11 @@ impl Sidebar {
                 .right(px(2.) - theme::s_8()),
             ),
         );
-        sidebar.child(div().debug_selector(|| "sidebar-space".to_owned()).flex_1())
+        sidebar.child(
+            moves_window(div(), &self.space_press)
+                .debug_selector(|| "sidebar-space".to_owned())
+                .flex_1(),
+        )
     }
 
     /// The places' height set by dragging the line above the tabs: while dragged, else as saved.

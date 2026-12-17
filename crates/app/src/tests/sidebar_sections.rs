@@ -1097,3 +1097,46 @@ fn home_and_settings_line_up_with_the_headings_and_tabs(cx: &mut TestAppContext)
         );
     }
 }
+
+/// The empty space below the tabs moves the window once a press there passes the drag threshold,
+/// once per press, even when the pointer is already out of the space by then. A click doesn't,
+/// nor does a right press, and neither does a press on a tab.
+#[gpui::test]
+fn dragging_the_empty_space_moves_the_window(cx: &mut TestAppContext) {
+    let (_ws, cx) = window(cx);
+    let space = bounds(cx, "tab-list-end");
+    let start = space.center();
+    let left = Some(MouseButton::Left);
+
+    cx.simulate_mouse_down(start, MouseButton::Left, Modifiers::none());
+    cx.simulate_mouse_move(start + point(px(1.), px(0.)), left, Modifiers::none());
+    cx.simulate_mouse_up(start, MouseButton::Left, Modifiers::none());
+    cx.simulate_mouse_move(start + point(px(40.), px(0.)), None, Modifiers::none());
+    assert_eq!(cx.window_moves(), 0, "a click");
+
+    cx.simulate_mouse_down(start, MouseButton::Left, Modifiers::none());
+    cx.simulate_mouse_move(
+        point(space.right() + px(80.), start.y),
+        left,
+        Modifiers::none(),
+    );
+    assert_eq!(cx.window_moves(), 1);
+    cx.simulate_mouse_move(start, left, Modifiers::none());
+    cx.simulate_mouse_up(start, MouseButton::Left, Modifiers::none());
+    assert_eq!(cx.window_moves(), 1, "once per press");
+
+    cx.simulate_mouse_down(start, MouseButton::Right, Modifiers::none());
+    cx.simulate_mouse_move(
+        start + point(px(40.), px(0.)),
+        Some(MouseButton::Right),
+        Modifiers::none(),
+    );
+    cx.simulate_mouse_up(start, MouseButton::Right, Modifiers::none());
+    assert_eq!(cx.window_moves(), 1, "a right press");
+
+    let tab = bounds(cx, "sidebar-tabs-frame").center();
+    cx.simulate_mouse_down(tab, MouseButton::Left, Modifiers::none());
+    cx.simulate_mouse_move(start, left, Modifiers::none());
+    cx.simulate_mouse_up(start, MouseButton::Left, Modifiers::none());
+    assert_eq!(cx.window_moves(), 1, "a tab dragged there");
+}

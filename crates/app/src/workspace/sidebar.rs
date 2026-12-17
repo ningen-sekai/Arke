@@ -49,6 +49,7 @@ mod layout;
 mod menu;
 mod pin_drag;
 mod sections;
+mod space_drag;
 mod submenu;
 mod tabs;
 mod tiles;
@@ -503,6 +504,9 @@ pub(crate) struct Sidebar {
     pub(super) sections_flip: std::rc::Rc<crate::motion::Flip<(crate::layout::Item, usize)>>,
     /// Whether [`Self::sections_flip`] notes where the rows are (the editor is open).
     pub(super) sections_flip_on: std::cell::Cell<bool>,
+    /// Where the left button went down in the empty space, until it moves the window
+    /// (`space_drag.rs`).
+    pub(super) space_press: space_drag::SpacePress,
 }
 
 impl Sidebar {
@@ -564,6 +568,7 @@ impl Sidebar {
             tabs_glide: crate::motion::Glide::default(),
             sections_flip: std::rc::Rc::default(),
             sections_flip_on: std::cell::Cell::new(false),
+            space_press: space_drag::SpacePress::default(),
         }
     }
 
